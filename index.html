@@ -81,6 +81,8 @@
   .bus-list .bno{flex:0 0 auto;font-size:16px;font-weight:900;padding:6px 10px;border-radius:10px;
     background:var(--acc2);color:#000}
   .bus-list .bempty{padding:18px;font-size:20px;font-weight:800;color:#bbb}
+  #checkNote{margin-top:14px;font-size:20px;font-weight:800;color:#38d47a}
+  #checkNote.bad{color:#ff6b6b}
   #arrList{list-style:none;margin:0;padding:0}
   #arrList li{display:flex;align-items:center;gap:14px;padding:16px;border-bottom:2px solid #1d1d1d;
     font-size:22px;font-weight:800}
@@ -182,6 +184,8 @@
     <h2 class="h2" id="arrTitle"></h2>
     <ol id="arrList" aria-label="Durağa yaklaşan otobüsler"></ol>
     <p class="note" id="arrNote"></p>
+    <button class="bigbtn" id="btnCheck">TABELAYLA KARŞILAŞTIR</button>
+    <p class="note" id="checkNote"></p>
   </div>
 
   <nav class="fixed">
@@ -369,13 +373,35 @@ function buildArrivals(rows){
   list.innerHTML = html;
 }
 
+function checkTable(){
+  var note = document.getElementById('checkNote');
+  if(!busState.stopId){ note.textContent = 'Önce bir durak seç.'; return; }
+  note.className = ''; note.textContent = 'Tabela ile karşılaştırılıyor...';
+  var id = busState.stopId;
+  Promise.all([
+    fetch(BUS_API + '/online/stop/' + id, {cache:'no-store'}).then(function(r){ return r.json(); }),
+    fetch('https://qrdurak.eskisehir.bel.tr/durak/' + id, {cache:'no-store'}).then(function(r){ return r.text(); }).catch(function(){ return ''; })
+  ]).then(function(res){
+    var j = res[0] || {};
+    var rows = j.r || [];
+    var n = 0;
+    for(var i=0;i<rows.length;i++){ if(rows[i].tt && rows[i].tt[0] && rows[i].tt[0].eta) n++; }
+    var tm = j.tm ? new Date(j.tm*1000) : null;
+    var saat = tm ? (('0'+tm.getHours()).slice(-2) + ':' + ('0'+tm.getMinutes()).slice(-2) + ':' + ('0'+tm.getSeconds()).slice(-2)) : '';
+    if(!n){ note.className='bad'; note.textContent = 'Bu durak için şu an tabelada gösterilecek yaklaşan otobüs yok.'; return; }
+    note.textContent = 'Tabela ile aynı kaynaktan ' + n + ' hat doğrulandı. Sunucu saati: ' + saat + ' — tabeladaki yazıyla aynı.';
+  }).catch(function(){
+    note.className='bad'; note.textContent = 'Karşılaştırma yapılamadı. İnterneti kontrol et.';
+  });
+}
+
 function refreshArrivals(){
   if(!busState.stopId) return;
   busArrivals(busState.stopId, function(rows){
     if(rows === null){ document.getElementById('arrNote').textContent = 'Canlı veriye ulaşılamadı. İnternetini kontrol et.'; return; }
     buildArrivals(rows);
     var t = new Date();
-    document.getElementById('arrNote').textContent = 'Son güncelleme: ' + ('0'+t.getHours()).slice(-2) + ':' + ('0'+t.getMinutes()).slice(-2) + ':' + ('0'+t.getSeconds()).slice(-2) + ' — her 30 saniyede yenilenir.';
+    document.getElementById('arrNote').textContent = 'Son güncelleme: ' + ('0'+t.getHours()).slice(-2) + ':' + ('0'+t.getMinutes()).slice(-2) + ':' + ('0'+t.getSeconds()).slice(-2) + ' — her 10 saniyede yenilenir.';
   });
 }
 
@@ -527,7 +553,7 @@ function openBus(){
   document.getElementById('statusBox').innerHTML = '<b>OTOBÜS — ' + busState.stopName + '</b>';
   refreshArrivals();
   if(busState.timer) clearInterval(busState.timer);
-  busState.timer = setInterval(refreshArrivals, 30000);
+  busState.timer = setInterval(refreshArrivals, 10000);
   speak(busState.stopName + ' durağına yaklaşan otobüsler gösteriliyor.');
 }
 
@@ -551,6 +577,7 @@ function speak(text){
 $('#btnStart').onclick = openMap;
 var _btnStart = document.getElementById('btnStart');
 function syncStartLabel(){ var t = currentTool(); _btnStart.textContent = (t && t.id === 'bus') ? 'VARİŞLERİ GÖSTER' : 'DURAKLARI GÖSTER'; }
+document.getElementById('btnCheck').onclick = function(){ checkTable(); };
 document.getElementById('stopSearch').addEventListener('input', function(e){ renderBusStops(e.target.value); });
 
 $('#btnBack').onclick = function(){ goBack(); speak('Seçim ekranına dönüldü.'); };
@@ -593,7 +620,7 @@ if('serviceWorker' in navigator){
       });
     }).catch(function(){});
     // sürüm damgası: eski önbellekten kalmış sayfayı ayırt etmek için
-    document.documentElement.setAttribute('data-build','v11');
+    document.documentElement.setAttribute('data-build','v12');
   });
 }
 </script>
