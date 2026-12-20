@@ -85,7 +85,8 @@
   #checkNote.bad{color:#ff6b6b}
   #ttNote.bad{color:#ff6b6b}
   #ttBody .tt-day{font-size:21px;font-weight:900;color:var(--acc);margin:18px 0 8px}
-  #ttBody .tt-row{padding:14px 0;border-bottom:2px solid #1d1d1d;font-size:23px;font-weight:800;line-height:1.55}
+  #ttBody .tt-row.now{background:#1b2a00;border-left:8px solid #7cff3a;padding-left:12px;border-radius:8px}
+  .tt-row{padding:14px 0;border-bottom:2px solid #1d1d1d;font-size:23px;font-weight:800;line-height:1.55}
   #ttBody .tt-h{display:inline-block;min-width:96px;color:var(--acc2);font-weight:900}
   #ttBody .tt-m{word-spacing:8px;color:#fff}
   #ttBody .tt-dir{font-size:24px;font-weight:900;color:var(--acc);margin:22px 0 10px;padding:10px 12px;background:#141414;border-left:8px solid var(--acc);border-radius:8px}
@@ -571,7 +572,7 @@ function ttDayRows(list){
     // her saati ayrı satır: 05: 35 39 45 55  ->  '05'  '35 39 45 55'
     for(var hh=from; hh<=to; hh++){
       var hh2 = (hh<10?'0':'') + hh;
-      html += '<div class="tt-row"><span class="tt-h">' + hh2 + ':00</span><span class="tt-m">' + mins.map(function(m){ var m2=(m<10?'0':'')+m; return hh2+':'+m2; }).join(' ') + '</span></div>';
+      html += '<div class="tt-row" data-h="' + hh2 + '"><span class="tt-h">' + hh2 + ':00</span><span class="tt-m">' + mins.map(function(m){ var m2=(m<10?'0':'')+m; return hh2+':'+m2; }).join(' ') + '</span></div>';
     }
   }
   return html;
@@ -624,6 +625,23 @@ function openTramTimes(){
   if(_tn){ _tn.className = 'note'; _tn.textContent = tramNoteText(''); }
   checkTramTariff(false);
   document.getElementById('ttWrap').classList.remove('hidden');
+  // şu anki saate kaydır: ilk uygun satırı bul
+  setTimeout(function(){
+    try{
+      var now = new Date();
+      var hh = (now.getHours()<10?'0':'') + now.getHours();
+      var rows = document.querySelectorAll('#ttBody .tt-row');
+      var target = null;
+      for(var i=0;i<rows.length;i++){ if(rows[i].getAttribute('data-h') === hh){ target = rows[i]; break; } }
+      if(!target && rows.length) target = rows[0];
+      if(target){
+        target.classList.add('now');
+        var wrap = document.getElementById('ttWrap');
+        var y = target.getBoundingClientRect().top + window.pageYOffset - 120;
+        window.scrollTo({top: y, behavior:'smooth'});
+      }
+    }catch(e){}
+  }, 60);
   document.getElementById('mapWrap').classList.add('hidden');
   document.getElementById('busArrWrap').classList.add('hidden');
   document.getElementById('statusBox').innerHTML = '<b>' + line.name + ' — ' + (line.title||'') + '</b><br><span class="note">Sefer saatleri ESTRAM resmi hareket saatleri sayfasından; canlı araç konumu bu hat için yok.</span>';
@@ -711,7 +729,7 @@ if('serviceWorker' in navigator){
       });
     }).catch(function(){});
     // sürüm damgası: eski önbellekten kalmış sayfayı ayırt etmek için
-    document.documentElement.setAttribute('data-build','v17');
+    document.documentElement.setAttribute('data-build','v18');
   });
 }
 </script>
