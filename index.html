@@ -85,10 +85,10 @@
   #checkNote.bad{color:#ff6b6b}
   #ttNote.bad{color:#ff6b6b}
   #ttBody .tt-day{font-size:21px;font-weight:900;color:var(--acc);margin:18px 0 8px}
-  #ttBody .tt-row{display:flex;gap:12px;padding:10px 0;border-bottom:2px solid #1d1d1d;font-size:20px;font-weight:800}
-  #ttBody .tt-h{flex:0 0 auto;min-width:82px;color:var(--acc2)}
-  #ttBody .tt-m{flex:1;word-spacing:6px}
-  #ttBody .tt-dir{font-size:19px;font-weight:800;color:#bbb;margin:6px 0 14px}
+  #ttBody .tt-row{padding:12px 0;border-bottom:2px solid #1d1d1d;font-size:22px;font-weight:800;line-height:1.5}
+  #ttBody .tt-h{display:inline-block;min-width:86px;color:var(--acc2);font-weight:900}
+  #ttBody .tt-m{word-spacing:8px;color:#fff}
+  #ttBody .tt-dir{font-size:24px;font-weight:900;color:var(--acc);margin:22px 0 10px;padding:10px 12px;background:#141414;border-left:8px solid var(--acc);border-radius:8px}
   #arrList{list-style:none;margin:0;padding:0}
   #arrList li{display:flex;align-items:center;gap:14px;padding:16px;border-bottom:2px solid #1d1d1d;
     font-size:22px;font-weight:800}
@@ -565,9 +565,14 @@ function ttDayRows(list){
   var html = '';
   for(var i=0;i<list.length;i++){
     var h = list[i][0], mins = list[i][1];
-    var label = h;
-    if(h.indexOf('-') > 0){ var a=h.split('-'); label = a[0] + '–' + a[1]; }
-    html += '<div class="tt-row"><span class="tt-h">' + label + '</span><span class="tt-m">' + mins.join(' ') + '</span></div>';
+    var from, to;
+    if(h.indexOf('-') > 0){ var a=h.split('-'); from=parseInt(a[0],10); to=parseInt(a[1],10); }
+    else { from=parseInt(h,10); to=from; }
+    // her saati ayrı satır: 05: 35 39 45 55  ->  '05'  '35 39 45 55'
+    for(var hh=from; hh<=to; hh++){
+      var hh2 = (hh<10?'0':'') + hh;
+      html += '<div class="tt-row"><span class="tt-h">' + hh2 + ':00</span><span class="tt-m">' + mins.map(function(m){ var m2=(m<10?'0':'')+m; return hh2+':'+m2; }).join(' ') + '</span></div>';
+    }
   }
   return html;
 }
@@ -608,7 +613,7 @@ function openTramTimes(){
   var html = '';
   for(var t=0;t<tables.length;t++){
     var tb = TRAM_TIMES[tables[t]]; if(!tb) continue;
-    html += '<div class="tt-dir">' + tb.n + '</div>';
+    html += '<div class="tt-dir">' + String(tb.n).replace(' - ',' → ') + '</div>';
     html += '<div class="tt-day">Pazartesi – Cumartesi</div>' + ttDayRows(tb.wd);
     html += '<div class="tt-day">Pazar</div>' + ttDayRows(tb.su);
   }
@@ -706,7 +711,7 @@ if('serviceWorker' in navigator){
       });
     }).catch(function(){});
     // sürüm damgası: eski önbellekten kalmış sayfayı ayırt etmek için
-    document.documentElement.setAttribute('data-build','v15');
+    document.documentElement.setAttribute('data-build','v16');
   });
 }
 </script>
