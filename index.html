@@ -176,6 +176,7 @@
   </div>
 
   <button class="bigbtn" id="btnStart">DURAKLARI GÖSTER</button>
+  <p class="note" id="verNote2" style="text-align:center;opacity:.75">Sürüm v21</p>
 </main>
 
 <main id="mapScreen" class="hidden">
@@ -202,7 +203,7 @@
     <div id="ttBody" style="padding-bottom:130px"></div>
   </div>
 
-  <p class="note" id="verNote" style="text-align:center;opacity:.75">Sürüm v20</p>
+  <p class="note" id="verNote" style="text-align:center;opacity:.75">Sürüm v21</p>
   <nav class="fixed">
     <button id="btnTimes">SEFER SAATLERİ</button>
     <button id="btnBack">‹ GERİ</button>
@@ -313,7 +314,7 @@ function renderTools(){
   var bs = toolGrid.querySelectorAll('.tool');
   for(var i=0;i<bs.length;i++){
     bs[i].onclick = (function(b){ return function(){
-      state.tool = b.dataset.tool; state.line = null; busState.stopId = null; busState.stopName = null; if(busState.timer){clearInterval(busState.timer);busState.timer=null;} document.documentElement.setAttribute('data-build','v20');
+      state.tool = b.dataset.tool; state.line = null; busState.stopId = null; busState.stopName = null; if(busState.timer){clearInterval(busState.timer);busState.timer=null;} document.documentElement.setAttribute('data-build','v21');
 renderTools(); renderLines(); if(window.syncStartLabel) syncStartLabel(); updateStatus(); if(window.syncStartLabel) syncStartLabel();
     };})(bs[i]);
   }
