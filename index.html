@@ -198,6 +198,7 @@
   <div id="ttWrap" class="hidden">
     <h2 class="h2" id="ttTitle"></h2>
     <p class="note" id="ttNote"></p>
+    <button class="bigbtn" id="btnNow">ŞİMDİKİ SAATE GİT</button>
     <div id="ttBody" style="padding-bottom:130px"></div>
   </div>
 
@@ -605,6 +606,23 @@ function checkTramTariff(force){
     .catch(function(){});
 }
 
+function tramGoNow(){
+  try{
+    var now = new Date();
+    var hh = (now.getHours()<10?'0':'') + now.getHours();
+    var rows = document.querySelectorAll('#ttBody .tt-row');
+    var target = null;
+    for(var i=0;i<rows.length;i++){ if(rows[i].getAttribute('data-h') === hh){ target = rows[i]; break; } }
+    if(!target && rows.length) target = rows[0];
+    if(target){
+      for(var k=0;k<rows.length;k++){ rows[k].classList.remove('now'); }
+      target.classList.add('now');
+      var y = target.getBoundingClientRect().top + window.pageYOffset - 120;
+      window.scrollTo({top: y, behavior:'smooth'});
+    }
+  }catch(e){}
+}
+
 function openTramTimes(){
   document.getElementById('btnTimes').classList.remove('hidden');
   var line = currentLine();
@@ -625,23 +643,7 @@ function openTramTimes(){
   if(_tn){ _tn.className = 'note'; _tn.textContent = tramNoteText(''); }
   checkTramTariff(false);
   document.getElementById('ttWrap').classList.remove('hidden');
-  // şu anki saate kaydır: ilk uygun satırı bul
-  setTimeout(function(){
-    try{
-      var now = new Date();
-      var hh = (now.getHours()<10?'0':'') + now.getHours();
-      var rows = document.querySelectorAll('#ttBody .tt-row');
-      var target = null;
-      for(var i=0;i<rows.length;i++){ if(rows[i].getAttribute('data-h') === hh){ target = rows[i]; break; } }
-      if(!target && rows.length) target = rows[0];
-      if(target){
-        target.classList.add('now');
-        var wrap = document.getElementById('ttWrap');
-        var y = target.getBoundingClientRect().top + window.pageYOffset - 120;
-        window.scrollTo({top: y, behavior:'smooth'});
-      }
-    }catch(e){}
-  }, 60);
+  setTimeout(function(){ tramGoNow(); }, 60);
   document.getElementById('mapWrap').classList.add('hidden');
   document.getElementById('busArrWrap').classList.add('hidden');
   document.getElementById('statusBox').innerHTML = '<b>' + line.name + ' — ' + (line.title||'') + '</b><br><span class="note">Sefer saatleri ESTRAM resmi hareket saatleri sayfasından; canlı araç konumu bu hat için yok.</span>';
@@ -687,6 +689,7 @@ var _btnStart = document.getElementById('btnStart');
 function syncStartLabel(){ var t = currentTool(); _btnStart.textContent = (t && t.id === 'bus') ? 'VARİŞLERİ GÖSTER' : 'DURAKLARI GÖSTER'; }
 document.getElementById('btnCheck').onclick = function(){ checkTable(); };
 document.getElementById('btnTimes').onclick = function(){ openTramTimes(); };
+document.getElementById('btnNow').onclick = function(){ tramGoNow(); speak('Şimdiki saate gidildi.'); };
 document.getElementById('stopSearch').addEventListener('input', function(e){ renderBusStops(e.target.value); });
 
 $('#btnBack').onclick = function(){ goBack(); speak('Seçim ekranına dönüldü.'); };
@@ -729,7 +732,7 @@ if('serviceWorker' in navigator){
       });
     }).catch(function(){});
     // sürüm damgası: eski önbellekten kalmış sayfayı ayırt etmek için
-    document.documentElement.setAttribute('data-build','v18');
+    document.documentElement.setAttribute('data-build','v19');
   });
 }
 </script>
