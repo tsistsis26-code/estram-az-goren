@@ -85,8 +85,8 @@
   #checkNote.bad{color:#ff6b6b}
   #ttNote.bad{color:#ff6b6b}
   #ttBody .tt-day{font-size:21px;font-weight:900;color:var(--acc);margin:18px 0 8px}
-  #ttBody .tt-row{padding:12px 0;border-bottom:2px solid #1d1d1d;font-size:22px;font-weight:800;line-height:1.5}
-  #ttBody .tt-h{display:inline-block;min-width:86px;color:var(--acc2);font-weight:900}
+  #ttBody .tt-row{padding:14px 0;border-bottom:2px solid #1d1d1d;font-size:23px;font-weight:800;line-height:1.55}
+  #ttBody .tt-h{display:inline-block;min-width:96px;color:var(--acc2);font-weight:900}
   #ttBody .tt-m{word-spacing:8px;color:#fff}
   #ttBody .tt-dir{font-size:24px;font-weight:900;color:var(--acc);margin:22px 0 10px;padding:10px 12px;background:#141414;border-left:8px solid var(--acc);border-radius:8px}
   #arrList{list-style:none;margin:0;padding:0}
@@ -197,7 +197,7 @@
   <div id="ttWrap" class="hidden">
     <h2 class="h2" id="ttTitle"></h2>
     <p class="note" id="ttNote"></p>
-    <div id="ttBody"></div>
+    <div id="ttBody" style="padding-bottom:130px"></div>
   </div>
 
   <nav class="fixed">
@@ -711,7 +711,7 @@ if('serviceWorker' in navigator){
       });
     }).catch(function(){});
     // sürüm damgası: eski önbellekten kalmış sayfayı ayırt etmek için
-    document.documentElement.setAttribute('data-build','v16');
+    document.documentElement.setAttribute('data-build','v17');
   });
 }
 </script>
