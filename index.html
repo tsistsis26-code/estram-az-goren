@@ -228,7 +228,7 @@ var TOOLS = [
   {id:'tram', name:'TRAMVAY', code:'T', color:'#ffd400',
    lines:[
      {id:'1', name:'1', color:'#ff5a4d', title:'OTOGAR - SSK',
-      stops:['Otogar','Yenikent','Pri Reis','İtfaiye','Gültepe','Halk','Millet','Büyükdere','Porsuk Spor Salonu','Göztepe','Atatürk Bulvarı','Vişnelik','Yıldız','Mamure','Opera','İsmail Gaspıralı','Yunus Emre','Yunuskent','Yenidoğan','Ertaş','Emek','Tarih Bulvarı','71 Evler','Açelya','Halk','Öykü','Park','Şehir Hastanesi','Estîm','Oto Center','Sultandere','Taner Kışlalı','75. Yıl','Estîm','Oto Center','Sultandere','Taner Kışlalı','75. Yıl'],
+      stops:['Otogar','Yenikent','Pri Reis','İtfaiye','Gültepe','Halk','Millet','Büyükdere','Porsuk Spor Salonu','Göztepe','Atatürk Bulvarı','Vişnelik','Yıldız','Mamure','Opera','İsmail Gaspıralı','Yunus Emre','Yunuskent','Yenidoğan','Ertaş','Emek','Tarih Bulvarı','71 Evler','Açelya','Halk','Öykü','Park','Şehir Hastanesi','Estîm','Oto Center','Sultandere','Taner Kışlalı','75. Yıl'],
       path:[[60,300],[120,280],[180,300],[240,280],[300,300],[360,280],[420,300],[480,280],[540,300],[600,280],[660,300],[720,280],[780,300],[840,280],[900,300],[960,280],[1020,300],[1080,280],[1140,300],[1200,280],[1260,300],[1320,280],[1380,300],[1440,280],[1500,300],[1560,280],[1620,300],[1680,280],[1740,300],[1800,280],[1860,300],[1920,280],[1980,300],[2040,280],[2100,300],[2160,280],[2220,300],[2280,280],[2340,300],[2400,280],[2460,300]]},
      {id:'3', name:'3', color:'#9fd4ff', title:'OGÜ - SSK',
       stops:['OGÜ','Porsuk Spor Salonu','Büyükdere','Göztepe','Atatürk Bulvarı','Vişnelik','Yıldız','Mamure','Opera','İsmail Gaspıralı','Yunus Emre','Yunuskent','Yenidoğan','Ertaş','Emek','Tarih Bulvarı','71 Evler','Açelya','Halk','Öykü','Park','Şehir Hastanesi','Estîm','Oto Center','Sultandere','Taner Kışlalı','75. Yıl'],
@@ -581,24 +581,22 @@ function tramNoteText(extra){
 
 function checkTramTariff(force){
   var note = document.getElementById('ttNote');
-  if(note) note.textContent = tramNoteText('Tarife kontrol ediliyor...');
-  var today = new Date().toISOString().slice(0,10);
-  var last = null;
-  try{ last = localStorage.getItem(TRAM_CHECK_KEY); }catch(e){}
-  if(!force && last === today && !navigator.onLine){ if(note) note.textContent = tramNoteText(''); return; }
-  fetch('https://www.estram.com.tr/hareket-saatleri.php?cat_icerik=4', {cache:'no-store'})
-    .then(function(r){ return r.text(); })
-    .then(function(html){
-      var m = html.match(/big-\d+-4-(\d{4}-\d{2}-\d{2})-(\d+)\.jpg/);
-      try{ localStorage.setItem(TRAM_CHECK_KEY, today); }catch(e){}
-      if(!m){ if(note) note.textContent = tramNoteText('Bugün tarife kontrol edilemedi.'); return; }
-      if(m[2] !== TRAM_TARIFF.stamp){
-        if(note){ note.textContent = tramNoteText('DİKKAT: ESTRAM tarifeyi güncellemiş olabilir (' + m[1] + '). Uygulama güncelleninceye kadar saatler eski olabilir.'); note.className = 'note bad'; }
-      } else {
-        if(note){ note.textContent = tramNoteText('Bugün kontrol edildi, tarife güncel.'); note.className = 'note'; }
+  if(!note) return;
+  note.className = 'note';
+  note.textContent = tramNoteText('Tarife her gün kontrol ediliyor.');
+  fetch('tarife-durum.json?x=' + Date.now(), {cache:'no-store'})
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      if(!j) return;
+      if(j.damga && j.damga !== TRAM_TARIFF.stamp){
+        note.className = 'note bad';
+        note.textContent = tramNoteText('DİKKAT: ESTRAM tarifeyi güncellemiş (' + j.tarih + '). Uygulama güncelleninceye kadar saatler eski olabilir.');
+      } else if(j.kontrol){
+        var k = j.kontrol.split('-');
+        note.textContent = tramNoteText('Tarife en son ' + k[2] + '.' + k[1] + '.' + k[0] + ' tarihinde kontrol edildi, güncel.');
       }
     })
-    .catch(function(){ if(note) note.textContent = tramNoteText('Tarife kontrolü için internet gerekli.'); });
+    .catch(function(){});
 }
 
 function openTramTimes(){
@@ -708,7 +706,7 @@ if('serviceWorker' in navigator){
       });
     }).catch(function(){});
     // sürüm damgası: eski önbellekten kalmış sayfayı ayırt etmek için
-    document.documentElement.setAttribute('data-build','v14');
+    document.documentElement.setAttribute('data-build','v15');
   });
 }
 </script>

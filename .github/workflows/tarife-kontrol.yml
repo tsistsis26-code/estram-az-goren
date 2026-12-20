@@ -1,0 +1,42 @@
+name: Tarife kontrolü
+
+on:
+  schedule:
+    - cron: '0 5 * * *'
+  workflow_dispatch:
+
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: ESTRAM hareket saatleri sayfasını çek
+        run: |
+          curl -s -m 40 "https://www.estram.com.tr/hareket-saatleri.php?cat_icerik=4" -o hs.html
+          python3 - <<'PY'
+import re, json, pathlib
+html = pathlib.Path('hs.html').read_text(encoding='utf-8', errors='ignore')
+m = re.search(r'big-\d+-4-(\d{4}-\d{2}-\d{2})-(\d+)\.jpg', html)
+if not m:
+    print('imza bulunamadı')
+    raise SystemExit(0)
+tarih, damga = m.group(1), m.group(2)
+p = pathlib.Path('tarife-durum.json')
+eski = json.loads(p.read_text()) if p.exists() else {}
+yeni = {"tarih": tarih, "damga": damga, "kontrol": __import__('datetime').date.today().isoformat()}
+if eski.get('damga') != damga:
+    yeni['degisti'] = True
+    print('TARİFE DEĞİŞTİ:', tarih, damga)
+else:
+    print('tarife aynı:', tarih, damga)
+p.write_text(json.dumps(yeni, ensure_ascii=False, indent=2))
+PY
+      - name: Değişikliği kaydet
+        run: |
+          git config user.email "actions@github.com"
+          git config user.name "tarife-kontrol"
+          git add tarife-durum.json
+          git commit -m "tarife durumu güncellendi" || echo "değişiklik yok"
+          git push || echo "push atlandı"
