@@ -1,8 +1,0 @@
-2026-12-20T00:26:46.4630000Z Evaluating kontrol.if
-2026-12-20T00:26:46.4630000Z Evaluating: success()
-2026-12-20T00:26:46.4630000Z Result: true
-2026-12-20T00:26:46.7020000Z Job is waiting for a hosted runner to come online.
-2026-12-20T00:26:46.6990000Z Requested labels: ubuntu-latest
-2026-12-20T00:26:46.6990000Z Job defined at: tsistsis26-code/estram-az-goren/.github/workflows/tarife-kontrol.yml@refs/heads/main
-2026-12-20T00:26:46.6990000Z Waiting for a runner to pick up this job...
-2026-12-20T00:26:46.7050000Z Job is about to start running on the hosted runner: GitHub Actions 1000000018

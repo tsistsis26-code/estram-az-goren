@@ -1,5 +1,0 @@
-﻿2026-12-20T00:26:54.9735860Z ##[group]Run bash ./tarife-kontrol.sh
-2026-12-20T00:26:54.9736649Z [36;1mbash ./tarife-kontrol.sh[0m
-2026-12-20T00:26:54.9777877Z shell: /usr/bin/bash -e {0}
-2026-12-20T00:26:54.9778505Z ##[endgroup]
-2026-12-20T00:27:35.0004040Z ##[error]Process completed with exit code 28.
