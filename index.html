@@ -201,7 +201,7 @@
   </div>
 
   <button class="bigbtn" id="btnStart">DURAKLARI GÖSTER</button>
-  <p class="note" id="verNote2" style="text-align:center;opacity:.75">Sürüm v26</p>
+  <p class="note" id="verNote2" style="text-align:center;opacity:.75">Sürüm v27</p>
 </main>
 
 <main id="nearMapScreen" class="hidden">
@@ -237,7 +237,7 @@
     <div id="ttBody" style="padding-bottom:130px"></div>
   </div>
 
-  <p class="note" id="verNote" style="text-align:center;opacity:.75">Sürüm v26</p>
+  <p class="note" id="verNote" style="text-align:center;opacity:.75">Sürüm v27</p>
   <nav class="fixed">
     <button id="btnTimes">SEFER SAATLERİ</button>
     <button id="btnBack">‹ GERİ</button>
@@ -444,7 +444,8 @@ function drawNearMap(lat, lon){
     else { var st2=null; for(var k2=0;k2<BUS_STOPS.length;k2++){ if(BUS_STOPS[k2][0]==it.id){ st2=BUS_STOPS[k2]; break; } } pos = st2 ? px(st2[2], st2[3]) : null; }
     if(!pos) continue;
     var col = (it.kind==='tram') ? '#ffd400' : '#38d47a';
-    svg += '<circle cx="' + pos[0] + '" cy="' + pos[1] + '" r="16" fill="' + col + '" stroke="#000" stroke-width="4"/>';
+    svg += '<circle cx="' + pos[0] + '" cy="' + pos[1] + '" r="44" fill="transparent" data-i="' + j + '" style="cursor:pointer"/>' +
+      '<circle cx="' + pos[0] + '" cy="' + pos[1] + '" r="16" fill="' + col + '" stroke="#000" stroke-width="4" data-i="' + j + '"/>';
     svg += '<text x="' + (pos[0]+22) + '" y="' + (pos[1]+8) + '" fill="#fff" font-size="26" font-weight="700" font-family="Verdana,Arial">' + String(it.name).replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</text>';
   }
   var me = px(lat, lon);
@@ -453,6 +454,14 @@ function drawNearMap(lat, lon){
   svg += '<text x="' + (me[0]+36) + '" y="' + (me[1]+8) + '" fill="#ff3b30" font-size="28" font-weight="900" font-family="Verdana,Arial">SEN</text>';
   svg += '</svg>';
   box.innerHTML = svg;
+  var taps = box.querySelectorAll('circle[data-i]');
+  for(var t=0;t<taps.length;t++){
+    taps[t].onclick = (function(el){ return function(){
+      var it3 = items[parseInt(el.getAttribute('data-i'),10)];
+      if(!it3) return;
+      speak(it3.name + ', ' + nearDistText(it3.d) + ' uzakta.');
+    };})(taps[t]);
+  }
   if(note) note.textContent = 'Kırmızı: senin yerin · Yeşil: otobüs durağı · Sarı: tramvay durağı';
   var html = '';
   for(var m=0;m<items.length;m++){
@@ -507,7 +516,7 @@ function renderTools(){
   var bs = toolGrid.querySelectorAll('.tool');
   for(var i=0;i<bs.length;i++){
     bs[i].onclick = (function(b){ return function(){
-      state.tool = b.dataset.tool; state.line = null; busState.stopId = null; busState.stopName = null; if(busState.timer){clearInterval(busState.timer);busState.timer=null;} document.documentElement.setAttribute('data-build','v26');
+      state.tool = b.dataset.tool; state.line = null; busState.stopId = null; busState.stopName = null; if(busState.timer){clearInterval(busState.timer);busState.timer=null;} document.documentElement.setAttribute('data-build','v27');
 renderTools(); renderLines(); if(window.syncStartLabel) syncStartLabel(); updateStatus(); if(window.syncStartLabel) syncStartLabel();
     };})(bs[i]);
   }

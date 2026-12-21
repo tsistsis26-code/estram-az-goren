@@ -1,5 +1,5 @@
 /* ESTRAM Az Gören Modu — çevrimdışı çalışma için service worker */
-const CACHE = 'estram-az-goren-v26';
+const CACHE = 'estram-az-goren-v27';
 const FILES = [
   './',
   './index.html',
