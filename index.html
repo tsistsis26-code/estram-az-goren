@@ -80,7 +80,9 @@
   .bus-list .bname{flex:1}
   .bus-list .bno{flex:0 0 auto;font-size:16px;font-weight:900;padding:6px 10px;border-radius:10px;
     background:var(--acc2);color:#000}
-  .bus-list .nearstop{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#111;border:3px solid #38d47a;border-radius:14px;padding:16px 14px;margin:10px 0;font-size:21px;font-weight:800;color:#fff}
+  .bus-list .nearpick{margin:12px 0}
+  .nearpick .bigbtn{margin:10px 0}
+  .nearstop{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#111;border:3px solid #38d47a;border-radius:14px;padding:16px 14px;margin:10px 0;font-size:21px;font-weight:800;color:#fff}
   .ndist{flex:0 0 auto;min-width:92px;color:#38d47a;font-weight:900;font-size:22px}
   .nkind{display:block;font-size:17px;font-weight:900;color:#ffd400;margin-top:4px}
   .nname{flex:1;line-height:1.25}
@@ -184,6 +186,10 @@
 
   <div id="nearBlock" class="hidden">
     <h2 class="h2">Yakınındaki duraklar</h2>
+    <div class="nearpick">
+      <button class="bigbtn" id="pickBus">OTOBÜS DURAKLARI</button>
+      <button class="bigbtn" id="pickTram">TRAMVAY DURAKLARI</button>
+    </div>
     <p class="note">Konumunu kullanmama izin ver, en yakın durakları mesafesiyle listeleyeyim.</p>
     <button class="bigbtn" id="btnNear">KONUMUMU BUL</button>
     <p class="note" id="nearNote"></p>
@@ -191,7 +197,7 @@
   </div>
 
   <button class="bigbtn" id="btnStart">DURAKLARI GÖSTER</button>
-  <p class="note" id="verNote2" style="text-align:center;opacity:.75">Sürüm v24</p>
+  <p class="note" id="verNote2" style="text-align:center;opacity:.75">Sürüm v25</p>
 </main>
 
 <main id="mapScreen" class="hidden">
@@ -219,7 +225,7 @@
     <div id="ttBody" style="padding-bottom:130px"></div>
   </div>
 
-  <p class="note" id="verNote" style="text-align:center;opacity:.75">Sürüm v24</p>
+  <p class="note" id="verNote" style="text-align:center;opacity:.75">Sürüm v25</p>
   <nav class="fixed">
     <button id="btnTimes">SEFER SAATLERİ</button>
     <button id="btnBack">‹ GERİ</button>
@@ -338,19 +344,20 @@ function haversineM(lat1, lon1, lat2, lon2){
 
 function nearDistText(m){ return m < 1000 ? Math.round(m) + ' m' : (Math.round(m/100)/10) + ' km'; }
 
+var nearFilter = null;
 function findNearStops(lat, lon){
   var list = [];
   for(var i=0;i<BUS_STOPS.length;i++){
     var st = BUS_STOPS[i];
     if(!st[2] || !st[3]) continue;
     var d = haversineM(lat, lon, st[2], st[3]);
-    if(d <= 400) list.push({id:st[0], name:st[1], d:d, kind:'bus'});
+    if(d <= 400 && nearFilter !== 'tram') list.push({id:st[0], name:st[1], d:d, kind:'bus'});
   }
   if(typeof TRAM_GEO === 'object'){
     for(var nm in TRAM_GEO){
       var g = TRAM_GEO[nm];
       var dt = haversineM(lat, lon, g.lat, g.lon);
-      if(dt <= 400) list.push({id:'tram:' + nm, name:nm, d:dt, kind:'tram', lines:g.lines});
+      if(dt <= 400 && nearFilter !== 'bus') list.push({id:'tram:' + nm, name:nm, d:dt, kind:'tram', lines:g.lines});
     }
   }
   list.sort(function(a,b){ return a.d - b.d; });
@@ -419,7 +426,7 @@ function renderTools(){
   var bs = toolGrid.querySelectorAll('.tool');
   for(var i=0;i<bs.length;i++){
     bs[i].onclick = (function(b){ return function(){
-      state.tool = b.dataset.tool; state.line = null; busState.stopId = null; busState.stopName = null; if(busState.timer){clearInterval(busState.timer);busState.timer=null;} document.documentElement.setAttribute('data-build','v24');
+      state.tool = b.dataset.tool; state.line = null; busState.stopId = null; busState.stopName = null; if(busState.timer){clearInterval(busState.timer);busState.timer=null;} document.documentElement.setAttribute('data-build','v25');
 renderTools(); renderLines(); if(window.syncStartLabel) syncStartLabel(); updateStatus(); if(window.syncStartLabel) syncStartLabel();
     };})(bs[i]);
   }
@@ -837,6 +844,8 @@ function syncStartLabel(){ var t = currentTool(); if(t && t.id === 'near'){ _btn
 document.getElementById('btnCheck').onclick = function(){ checkTable(); };
 document.getElementById('btnTimes').onclick = function(){ openTramTimes(); };
 var _bnear = document.getElementById('btnNear'); if(_bnear) _bnear.onclick = locateMe;
+var _pb = document.getElementById('pickBus'); if(_pb) _pb.onclick = function(){ nearFilter='bus'; locateMe(); };
+var _pt = document.getElementById('pickTram'); if(_pt) _pt.onclick = function(){ nearFilter='tram'; locateMe(); };
 document.getElementById('btnNow').onclick = function(){ tramGoNow(); speak('Şimdiki saate gidildi.'); };
 document.getElementById('stopSearch').addEventListener('input', function(e){ renderBusStops(e.target.value); });
 
