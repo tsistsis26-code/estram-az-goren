@@ -201,7 +201,7 @@
   </div>
 
   <button class="bigbtn" id="btnStart">DURAKLARI GÖSTER</button>
-  <p class="note" id="verNote2" style="text-align:center;opacity:.75">Sürüm v29</p>
+  <p class="note" id="verNote2" style="text-align:center;opacity:.75">Sürüm v30</p>
 </main>
 
 <main id="nearMapScreen" class="hidden">
@@ -237,7 +237,7 @@
     <div id="ttBody" style="padding-bottom:130px"></div>
   </div>
 
-  <p class="note" id="verNote" style="text-align:center;opacity:.75">Sürüm v29</p>
+  <p class="note" id="verNote" style="text-align:center;opacity:.75">Sürüm v30</p>
   <nav class="fixed">
     <button id="btnTimes">SEFER SAATLERİ</button>
     <button id="btnBack">‹ GERİ</button>
@@ -535,7 +535,7 @@ function renderTools(){
   var bs = toolGrid.querySelectorAll('.tool');
   for(var i=0;i<bs.length;i++){
     bs[i].onclick = (function(b){ return function(){
-      state.tool = b.dataset.tool; state.line = null; busState.stopId = null; busState.stopName = null; if(busState.timer){clearInterval(busState.timer);busState.timer=null;} document.documentElement.setAttribute('data-build','v29');
+      state.tool = b.dataset.tool; state.line = null; busState.stopId = null; busState.stopName = null; if(busState.timer){clearInterval(busState.timer);busState.timer=null;} document.documentElement.setAttribute('data-build','v30');
 renderTools(); renderLines(); if(window.syncStartLabel) syncStartLabel(); updateStatus(); if(window.syncStartLabel) syncStartLabel();
     };})(bs[i]);
   }
@@ -837,34 +837,39 @@ function checkTramTariff(force){
     .catch(function(){});
 }
 
-function ttNext(){ 
+function ttNext(){
   var box = document.getElementById('nextBox');
   if(!box) return;
   var line = currentLine(); if(!line) return;
   var tables = TRAM_LINE_TABLES[line.id] || [];
   if(!tables.length){ box.innerHTML = ''; return; }
   var now = new Date();
-  var day = now.getDay(); // 0 pazar
+  var day = now.getDay();
   var isSun = (day === 0);
   var nowMin = now.getHours()*60 + now.getMinutes();
-  var tb = TRAM_TIMES[tables[0]]; if(!tb) { box.innerHTML=''; return; }
+  var tb = TRAM_TIMES[tables[0]]; if(!tb){ box.innerHTML=''; return; }
   var rows = isSun ? tb.su : tb.wd;
-  var next = [];
-  for(var i=0;i<rows.length && next.length<3;i++){
+  var all = [];
+  for(var i=0;i<rows.length;i++){
     var h = rows[i][0], mins = rows[i][1];
     var from, to;
     if(h.indexOf('-') > 0){ var a=h.split('-'); from=parseInt(a[0],10); to=parseInt(a[1],10); }
     else { from=parseInt(h,10); to=from; }
-    for(var hh=from; hh<=to && next.length<3; hh++){
-      for(var m=0; m<mins.length && next.length<3; m++){
-        var t = hh*60 + mins[m];
-        if(t >= nowMin) next.push((hh<10?'0':'')+hh + ':' + (mins[m]<10?'0':'')+mins[m]);
-      }
+    for(var hh=from; hh<=to; hh++){
+      var dayOff = (hh < 3) ? 1440 : 0;
+      for(var m=0; m<mins.length; m++){ all.push(dayOff + hh*60 + mins[m]); }
     }
   }
+  all.sort(function(a,b){ return a-b; });
+  var next = [];
+  for(var k=0;k<all.length && next.length<3;k++){ if(all[k] >= nowMin) next.push(all[k]); }
   if(!next.length){ box.innerHTML = '<div class="nb-title">Bugün başka sefer kalmadı</div>'; return; }
   var html = '<div class="nb-title">ŞİMDİ SIRADAKİ ' + next.length + ' SEFER</div>';
-  for(var k=0;k<next.length;k++){ html += '<div class="nb-time">' + next[k] + '</div>'; }
+  for(var n=0;n<next.length;n++){
+    var t = next[n] % 1440;
+    var hh2 = Math.floor(t/60), mm2 = t%60;
+    html += '<div class="nb-time">' + (hh2<10?'0':'') + hh2 + ':' + (mm2<10?'0':'') + mm2 + '</div>';
+  }
   box.innerHTML = html;
 }
 
