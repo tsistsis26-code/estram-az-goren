@@ -201,7 +201,7 @@
   </div>
 
   <button class="bigbtn" id="btnStart">DURAKLARI GÖSTER</button>
-  <p class="note" id="verNote2" style="text-align:center;opacity:.75">Sürüm v30</p>
+  <p class="note" id="verNote2" style="text-align:center;opacity:.75">Sürüm v31</p>
 </main>
 
 <main id="nearMapScreen" class="hidden">
@@ -237,7 +237,7 @@
     <div id="ttBody" style="padding-bottom:130px"></div>
   </div>
 
-  <p class="note" id="verNote" style="text-align:center;opacity:.75">Sürüm v30</p>
+  <p class="note" id="verNote" style="text-align:center;opacity:.75">Sürüm v31</p>
   <nav class="fixed">
     <button id="btnTimes">SEFER SAATLERİ</button>
     <button id="btnBack">‹ GERİ</button>
@@ -535,7 +535,7 @@ function renderTools(){
   var bs = toolGrid.querySelectorAll('.tool');
   for(var i=0;i<bs.length;i++){
     bs[i].onclick = (function(b){ return function(){
-      state.tool = b.dataset.tool; state.line = null; busState.stopId = null; busState.stopName = null; if(busState.timer){clearInterval(busState.timer);busState.timer=null;} document.documentElement.setAttribute('data-build','v30');
+      state.tool = b.dataset.tool; state.line = null; busState.stopId = null; busState.stopName = null; if(busState.timer){clearInterval(busState.timer);busState.timer=null;} document.documentElement.setAttribute('data-build','v31');
 renderTools(); renderLines(); if(window.syncStartLabel) syncStartLabel(); updateStatus(); if(window.syncStartLabel) syncStartLabel();
     };})(bs[i]);
   }
@@ -590,7 +590,14 @@ function fmtMin(tt, pt){
   if(s < 3600) return Math.ceil(s/60) + ' dk';
   try{
     var d = new Date(pt*1000);
-    return ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2);
+    var now = new Date();
+    var bugun = (d.toDateString() === now.toDateString());
+    var yarin = new Date(now.getTime() + 86400000);
+    var yarinMi = (d.toDateString() === yarin.toDateString());
+    var saat = ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2);
+    if(yarinMi) return 'yarın ' + saat;
+    if(!bugun) return d.getDate() + '.' + (d.getMonth()+1) + ' ' + saat;
+    return saat;
   }catch(e){ return ''; }
 }
 
