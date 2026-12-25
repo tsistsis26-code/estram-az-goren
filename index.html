@@ -201,7 +201,7 @@
   </div>
 
   <button class="bigbtn" id="btnStart">DURAKLARI GÖSTER</button>
-  <p class="note" id="verNote2" style="text-align:center;opacity:.75">Sürüm v31</p>
+  <p class="note" id="verNote2" style="text-align:center;opacity:.75">Sürüm v32</p>
 </main>
 
 <main id="nearMapScreen" class="hidden">
@@ -223,6 +223,7 @@
 
   <div id="busArrWrap" class="hidden">
     <h2 class="h2" id="arrTitle"></h2>
+    <div id="arrNextBox" class="nextbox"></div>
     <ol id="arrList" aria-label="Durağa yaklaşan otobüsler"></ol>
     <p class="note" id="arrNote"></p>
     <button class="bigbtn" id="btnCheck">TABELAYLA KARŞILAŞTIR</button>
@@ -237,7 +238,7 @@
     <div id="ttBody" style="padding-bottom:130px"></div>
   </div>
 
-  <p class="note" id="verNote" style="text-align:center;opacity:.75">Sürüm v31</p>
+  <p class="note" id="verNote" style="text-align:center;opacity:.75">Sürüm v32</p>
   <nav class="fixed">
     <button id="btnTimes">SEFER SAATLERİ</button>
     <button id="btnBack">‹ GERİ</button>
@@ -535,7 +536,7 @@ function renderTools(){
   var bs = toolGrid.querySelectorAll('.tool');
   for(var i=0;i<bs.length;i++){
     bs[i].onclick = (function(b){ return function(){
-      state.tool = b.dataset.tool; state.line = null; busState.stopId = null; busState.stopName = null; if(busState.timer){clearInterval(busState.timer);busState.timer=null;} document.documentElement.setAttribute('data-build','v31');
+      state.tool = b.dataset.tool; state.line = null; busState.stopId = null; busState.stopName = null; if(busState.timer){clearInterval(busState.timer);busState.timer=null;} document.documentElement.setAttribute('data-build','v32');
 renderTools(); renderLines(); if(window.syncStartLabel) syncStartLabel(); updateStatus(); if(window.syncStartLabel) syncStartLabel();
     };})(bs[i]);
   }
@@ -603,17 +604,30 @@ function fmtMin(tt, pt){
 
 function buildArrivals(rows){
   var list = document.getElementById('arrList');
+  var box = document.getElementById('arrNextBox');
   if(!list) return;
-  if(!rows || !rows.length){ list.innerHTML = '<li><span class="ldir">Şu an bu durağa yaklaşan otobüs bilgisi yok.</span></li>'; return; }
+  if(!rows || !rows.length){ list.innerHTML = '<li><span class="ldir">Şu an bu durağa yaklaşan otobüs bilgisi yok.</span></li>'; if(box) box.innerHTML=''; return; }
   var out = [];
   for(var i=0;i<rows.length;i++){
     var r = rows[i]; var R = BUS_ROUTE_MAP[r.id]; if(!R) continue;
-    var tt = r.tt && r.tt[0]; if(!tt) continue;
-    var label = fmtMin(tt, tt.pt); if(!label) continue;
-    out.push({line:R.n, dir:R.d, label:label, secs:(tt.eta && tt.eta.tt) || 0});
+    var arrs = r.tt || [];
+    for(var a=0;a<arrs.length;a++){
+      var tt = arrs[a];
+      if(!tt || !tt.eta || typeof tt.eta.tt !== 'number') continue;
+      var label = fmtMin(tt, tt.pt); if(!label) continue;
+      out.push({line:R.n, dir:R.d, label:label, secs:tt.eta.tt});
+    }
   }
-  out.sort(function(a,b){ return a.secs - b.secs; });
-  if(!out.length){ list.innerHTML = '<li><span class="ldir">Şu an bu durağa yaklaşan otobüs bilgisi yok.</span></li>'; return; }
+  out.sort(function(x,y){ return x.secs - y.secs; });
+  if(!out.length){ list.innerHTML = '<li><span class="ldir">Şu an bu durağa yaklaşan otobüs bilgisi yok.</span></li>'; if(box) box.innerHTML=''; return; }
+  // Üst kutu: en yakın 3 varış, art arda
+  if(box){
+    var h3 = '<div class="nb-title">ŞİMDİ SIRADAKİ 3 OTOBÜS</div>';
+    for(var b=0;b<out.length && b<3;b++){
+      h3 += '<div class="nb-time">' + out[b].line + ' &nbsp; ' + out[b].label + '</div>';
+    }
+    box.innerHTML = h3;
+  }
   var html = '';
   for(var k=0;k<out.length;k++){
     var o = out[k];
@@ -932,6 +946,7 @@ function openBus(){
   document.getElementById('mapScreen').classList.remove('hidden');
   document.getElementById('stopList').innerHTML = '';
   document.getElementById('busArrWrap').classList.remove('hidden');
+  var _anb = document.getElementById('arrNextBox'); if(_anb) _anb.innerHTML = '';
   document.getElementById('mapWrap').classList.add('hidden');
   document.getElementById('arrTitle').textContent = busState.stopName;
   document.getElementById('statusBox').innerHTML = '<b>OTOBÜS — ' + busState.stopName + '</b>';
